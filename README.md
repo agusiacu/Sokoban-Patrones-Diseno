@@ -19,7 +19,7 @@ Versión del clásico juego de ingenio Sokoban desarrollada en Java con la libre
 * **Interfaz:** Nivel actual, contadores de movimientos y empujes, cajas ubicadas, usos de deshacer y resumen al terminar cada nivel.
 
 -- En desarrollo
-* Puntaje, imágenes y efectos de sonido.
+*Imágenes y efectos de sonido.
 
 -- Cómo ejecutar
 Requiere JDK 16 o superior. En VS Code, elegir la configuración **Sokoban** en Ejecutar y depurar.

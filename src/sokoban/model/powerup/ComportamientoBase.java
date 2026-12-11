@@ -6,11 +6,11 @@ import sokoban.model.Direction;
 import sokoban.model.MoveResult;
 import sokoban.model.Tablero;
 
-public class JugadorBase implements AccionesJugador {
+public class ComportamientoBase implements AccionesJugador {
 
     private final Tablero tablero;
 
-    public JugadorBase(Tablero tablero) {
+    public ComportamientoBase(Tablero tablero) {
         this.tablero = Objects.requireNonNull(tablero);
     }
 

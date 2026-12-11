@@ -19,7 +19,7 @@ import sokoban.model.puntaje.PoliticaPuntaje;
 import sokoban.model.puntaje.ResultadoPuntaje;
 import sokoban.model.puntaje.SelectorPoliticaPuntaje;
 import sokoban.model.powerup.AccionesJugador;
-import sokoban.model.powerup.JugadorBase;
+import sokoban.model.powerup.ComportamientoBase;
 import sokoban.model.powerup.PowerUpDecorador;
 
 public class Game {
@@ -142,7 +142,7 @@ public class Game {
 
     private void reconstruirPoderes(List<EstadoPowerUp> estados) {
         powerUpsActivos.clear();
-        accionesJugador = new JugadorBase(board);
+        accionesJugador = new ComportamientoBase(board);
         for (EstadoPowerUp estado : estados) {
             PowerUpDecorador poder = PowerUpDecorador.desde(estado, accionesJugador, board);
             powerUpsActivos.add(poder);

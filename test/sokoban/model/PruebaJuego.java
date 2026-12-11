@@ -35,8 +35,13 @@ public class PruebaJuego {
         elHieloDeslizaSoloCajas();
         laCajaFragilSeRompe();
         elCerrojoAbreSusMuros();
-        laLlaveCuentaParaGanar();
+        laLlaveNoEsNecesariaParaGanar();
         unaCajaDeRepuestoNoImpideGanar();
+        unaLlaveSobreUnDestinoNoCuenta();
+        sobranCajasNormalesYSeGana();
+        romperUnaFragilConRepuestoSigueJugando();
+        deshacerTrasRomperFragilConRepuesto();
+        elCargadorRechazaLlavesComoCajasParaDestinos();
         laFotoDelJuegoNoExponeElModelo();
         deshacerVuelveCincoMovimientos();
         deshacerRespetaHistorialYLimiteDeUsos();
@@ -150,12 +155,11 @@ public class PruebaJuego {
         verificar("si la llave sale del cerrojo el muro sigue abierto", abierto(juego, 1, 7));
     }
 
-    static void laLlaveCuentaParaGanar() throws Exception {
+    static void laLlaveNoEsNecesariaParaGanar() throws Exception {
         Game juego = iniciar("########", "#@$.   #", "#  K a #", "#    A #", "########");
         jugar(juego, "R");
-        verificar("con la llave fuera del cerrojo no se gana", !juego.isLevelCompleted());
-        jugar(juego, "DRR");
-        verificar("con la llave en el cerrojo se gana", juego.isLevelCompleted());
+        verificar("con la llave fuera del cerrojo y el muro cerrado igual se gana",
+                juego.isLevelCompleted() && !abierto(juego, 3, 5));
 
         Game llaveMovida = iniciar("#########", "#@K a  A#", "# $.    #", "#########");
         jugar(llaveMovida, "RRRLLLDR");
@@ -166,6 +170,52 @@ public class PruebaJuego {
         Game juego = iniciar("#######", "#@$.  #", "#  3  #", "#######");
         jugar(juego, "R");
         verificar("una caja de repuesto no impide ganar", juego.isLevelCompleted());
+    }
+
+    static void unaLlaveSobreUnDestinoNoCuenta() throws Exception {
+        // Hay una caja normal para el unico destino, asi que el nivel pasa la validacion de carga.
+        Game juego = iniciar("#########", "#@K.    #", "# $  a  #", "#    A  #", "#########");
+        jugar(juego, "R");
+        verificar("la llave quedo sobre el destino", posicionDeCaja(juego, BoxType.KEY).column() == 3);
+        verificar("una llave sobre un destino no completa el nivel",
+                !juego.isLevelCompleted() && juego.snapshot().status() == GameStatus.PLAYING);
+    }
+
+    static void sobranCajasNormalesYSeGana() throws Exception {
+        Game juego = iniciar("#######", "#@$.  #", "# $   #", "#######");
+        jugar(juego, "R");
+        verificar("con todos los destinos cubiertos se gana aunque sobre una caja normal",
+                juego.isLevelCompleted() && juego.snapshot().board().boxes().size() == 2);
+    }
+
+    static void romperUnaFragilConRepuestoSigueJugando() throws Exception {
+        Game juego = iniciar("#######", "#@2   #", "# $  .#", "#######");
+        jugar(juego, "RR");
+        verificar("la frágil se rompe y queda la normal", juego.snapshot().board().boxes().size() == 1);
+        verificar("con cajas válidas suficientes romper una frágil no deja el nivel sin solución",
+                juego.snapshot().status() == GameStatus.PLAYING);
+        jugar(juego, "LLDRRR");
+        verificar("después de romper la frágil se gana con la caja de repuesto", juego.isLevelCompleted());
+    }
+
+    static void deshacerTrasRomperFragilConRepuesto() throws Exception {
+        Game juego = iniciar("#######", "#@2   #", "# $  .#", "#######");
+        jugar(juego, "RR");
+        juego.undo();
+        BoxData fragil = juego.snapshot().board().boxes().stream().filter(caja -> caja.type() == BoxType.FRAGILE)
+                .findFirst().orElse(null);
+        verificar("deshacer devuelve la frágil rota aunque hubiera repuesto", fragil != null
+                && fragil.resistance() == 2 && fragil.position().column() == 2
+                && juego.snapshot().status() == GameStatus.PLAYING);
+    }
+
+    static void elCargadorRechazaLlavesComoCajasParaDestinos() {
+        try {
+            CARGADOR.cargarDesdeLineas(List.of("#########", "#@K.  a #", "#     A #", "#########"));
+            verificar("un nivel que solo tiene llaves para sus destinos no se carga", false);
+        } catch (CargaDeNivelException e) {
+            verificar("un nivel que solo tiene llaves para sus destinos no se carga", true);
+        }
     }
 
     static void laFotoDelJuegoNoExponeElModelo() throws Exception {

@@ -178,20 +178,10 @@ public class Tablero {
         return MoveResult.PUSHED;
     }
 
+    /** El nivel se completa cuando todos los destinos tienen una caja valida; llaves y cerrojos no intervienen. */
     boolean estaResuelto() {
         long enDestino = cajas.stream().filter(Caja::requiereDestino).filter(this::estaEnLugar).count();
-        return enDestino == contarDestinos() && !hayCerrojosCerrados();
-    }
-
-    private boolean hayCerrojosCerrados() {
-        for (Terreno[] fila : cuadricula) {
-            for (Terreno terreno : fila) {
-                if (terreno.esCerrojoCerrado()) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return enDestino == contarDestinos();
     }
 
     boolean tieneCajasSuficientes() {

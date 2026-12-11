@@ -1,5 +1,5 @@
 package sokoban.dto;
 
 public enum GameStatus {
-    NO_LEVEL, PLAYING, LEVEL_COMPLETED, UNSOLVABLE
+    NO_LEVEL, PLAYING, LEVEL_COMPLETED, UNSOLVABLE, PLAYER_FELL
 }

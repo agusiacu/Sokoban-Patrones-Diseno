@@ -7,6 +7,7 @@ import sokoban.dto.BoxData;
 import sokoban.dto.BoxType;
 import sokoban.dto.CellPosition;
 import sokoban.dto.EstadoPowerUp;
+import sokoban.dto.EstadoVisualCajaFragil;
 import sokoban.dto.GameSnapshot;
 import sokoban.dto.GameStatus;
 import sokoban.dto.TileType;
@@ -374,10 +375,18 @@ public class PruebaJuego {
         verificar("jalar reduce la resistencia de una caja frágil",
                 fragilMovida.snapshot().board().boxes().get(0).resistance() == 1
                         && fragilMovida.snapshot().board().boxes().get(0).position().column() == 4);
-        Game fragilRota = iniciar("#######", "#@F2 .#", "#######");
-        jugar(fragilRota, "Rrr");
+        // Con resistencia 1 la caja sigue intacta y el jalón la agota.
+        Game fragilRota = iniciar("#######", "#@F1 .#", "#######");
+        jugar(fragilRota, "Rr");
         verificar("la caja frágil se rompe al agotarse su resistencia al jalar",
                 fragilRota.snapshot().board().boxes().isEmpty());
+        Game fragilAgrietada = iniciar("#######", "#@F2 .#", "#######");
+        jugar(fragilAgrietada, "Rrr");
+        BoxData agrietada = fragilAgrietada.snapshot().board().boxes().get(0);
+        verificar("una caja frágil agrietada no se jala y la acción queda bloqueada",
+                fragilAgrietada.snapshot().moves() == 2 && agrietada.resistance() == 1
+                        && agrietada.position().column() == 4
+                        && agrietada.estadoFragil() == EstadoVisualCajaFragil.AGRIETADA);
         Game llave = iniciar("#########", "#@FKa  .#", "#$    A #", "#########");
         jugar(llave, "Rr");
         verificar("P12: jalar la llave sobre su cerrojo abre el muro", abierto(llave, 2, 6));

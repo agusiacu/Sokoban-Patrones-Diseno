@@ -93,6 +93,8 @@ public class VentanaPrincipal extends JFrame implements VistaJuego, GameListener
         botonDeshacer.setEnabled(snapshot.canUndo());
         if (snapshot.status() == GameStatus.UNSOLVABLE) {
             mostrarEstado("Se rompió una caja necesaria: deshacé o reiniciá.", true);
+        } else if (snapshot.status() == GameStatus.PLAYER_FELL) {
+            mostrarEstado("Caíste al vacío: deshacé, reiniciá o volvé al menú.", true);
         } else {
             mostrarEstado(textoDeControles(snapshot.powerUpsActivos()), false);
         }
@@ -142,12 +144,7 @@ public class VentanaPrincipal extends JFrame implements VistaJuego, GameListener
 
     @Override
     public void mostrarNivelCompletado(GameSnapshot resumen, ResultadoPuntaje puntaje) {
-        String detalle = String.format(
-                "Nivel %d completado.%n%nPuntaje: %d / 1000%nPolítica: %s%n%n"
-                + "Movimientos: %d%nEmpujes: %d%nUsos de deshacer: %d",
-                resumen.level(), puntaje.puntos(), puntaje.politicaAplicada(),
-                resumen.moves(), resumen.pushes(), resumen.undoUses());
-        JOptionPane.showMessageDialog(this, detalle, "¡Nivel completado!", JOptionPane.INFORMATION_MESSAGE);
+        DialogoNivelCompletado.mostrar(this, resumen, puntaje);
     }
 
     @Override

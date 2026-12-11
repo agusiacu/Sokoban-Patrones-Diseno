@@ -18,6 +18,9 @@ final class Palette {
     static final Color FLOOR_LINE = new Color(0xefece5);
     static final Color ICE = new Color(0xdcedf4);
     static final Color ICE_LINE = new Color(0xc8e1ec);
+    static final Color VOID = new Color(0x0b1020);
+    static final Color VOID_WALL = new Color(0x26324a);
+    static final Color VOID_RIM = new Color(0x5a6273);
     static final Color WALL = new Color(0x34373f);
     static final Color WALL_EDGE = new Color(0x4a4e58);
     static final Color GOAL = new Color(0xd9654b);

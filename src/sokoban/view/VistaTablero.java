@@ -6,6 +6,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
+import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -342,7 +343,8 @@ public class VistaTablero extends JPanel {
                 pos = deslizamiento.destino();
                 inicio = deslizamiento.inicioNanos() + deslizamiento.duracionNanos();
             }
-            if (estaDentro(actual, pos)) {
+            // Una fragil que termina en el vacio cae: no se rompe ni deja restos.
+            if (estaDentro(actual, pos) && actual.tileAt(pos.row(), pos.column()).type() != TileType.VOID) {
                 restosTemporales.add(new EfectoRotura(pos, inicio));
                 animacionRotura.start();
             }
@@ -503,7 +505,8 @@ public class VistaTablero extends JPanel {
             int jy = y0 + (int) Math.round(lado * (desde.row()
                     + (hasta.row() - desde.row()) * avance));
             dibujarJugador(g2, jx, jy, lado, fotogramaAlCaminar(avance));
-        } else {
+        } else if (tablero.tileAt(pj.row(), pj.column()).type() != TileType.VOID) {
+            // Terminada la caminata, un jugador sobre el vacio ya cayo y no se dibuja.
             dibujarJugador(g2, x0 + pj.column() * lado, y0 + pj.row() * lado, lado, 0);
         }
     }
@@ -567,6 +570,27 @@ public class VistaTablero extends JPanel {
                 dibujarCerrojo(g2, celda, x, y, t);
             }
             case DOOR -> dibujarPuerta(g2, celda, fila, columna, x, y, t);
+            case VOID -> dibujarVacio(g2, x, y, t);
+        }
+    }
+
+    /** Agujero sobre el piso: pared interior apenas iluminada que se funde con el fondo oscuro. */
+    private void dibujarVacio(Graphics2D g2, int x, int y, int t) {
+        dibujarPiso(g2, Palette.FLOOR, Palette.FLOOR_LINE, x, y, t);
+        int margen = Math.max(2, u(t, 0.08));
+        int lado = t - 2 * margen;
+        int arco = u(t, 0.24);
+        int hx = x + margen;
+        int hy = y + margen;
+        Graphics2D hueco = (Graphics2D) g2.create();
+        try {
+            hueco.setPaint(new GradientPaint(hx, hy, Palette.VOID_WALL, hx, hy + lado * 0.55f, Palette.VOID));
+            hueco.fillRoundRect(hx, hy, lado, lado, arco, arco);
+            hueco.setStroke(new BasicStroke(Math.max(1.5f, t / 24f)));
+            hueco.setColor(Palette.VOID_RIM);
+            hueco.drawRoundRect(hx, hy, lado, lado, arco, arco);
+        } finally {
+            hueco.dispose();
         }
     }
 

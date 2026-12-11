@@ -78,6 +78,7 @@ public class RegistroDeCreadores {
                 .registrarTerreno(new CreadorTerrenoNormal())
                 .registrarTerreno(new CreadorTerrenoDestino())
                 .registrarTerreno(new CreadorTerrenoResbaladizo())
+                .registrarTerreno(new CreadorTerrenoVacio())
                 .registrarTerreno(new LockCreator())
                 .registrarTerreno(new DoorCreator())
                 // Cajas

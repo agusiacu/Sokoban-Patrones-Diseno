@@ -1,11 +1,12 @@
 ; Nivel 5 - Tres llaves
 ; K abre a, L abre b, M abre c. El cerrojo b abre dos muros B.
+; V es un vacío: las cajas que caen se pierden y el jugador que entra pierde el nivel.
 ###################
-#     #     #     #
+# V   #     # V   #
 # K a #     # .   #
 # $   AL~~~ B  M c#
-#@    #    b#  .  #
+#@    # V  b#  .  #
 ###B#####C#########
-#   $ # 4  . #
+#   $ # 4  .V#
 #     #      #
 ##############

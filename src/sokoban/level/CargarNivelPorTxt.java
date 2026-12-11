@@ -30,6 +30,7 @@ import java.util.Optional;
  *  - _    Piso explícito (nunca se convierte en Muro)
  *  .      Destino
  *  ~      Terreno resbaladizo
+ *  V      Vacío: las cajas que entran desaparecen y el jugador que entra pierde el nivel
  *  a-e    Cerrojo; abre los muros con la misma letra en mayúscula
  *  A-E    Muro cerrado vinculado al cerrojo de su letra
  *  @      Jugador

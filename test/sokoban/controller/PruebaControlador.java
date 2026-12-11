@@ -15,6 +15,7 @@ import sokoban.level.CargarNivelPorTxt;
 import sokoban.model.Game;
 import sokoban.model.Tablero;
 import sokoban.model.event.GameListener;
+import sokoban.model.puntaje.ResultadoPuntaje;
 
 public class PruebaControlador {
 
@@ -63,7 +64,7 @@ public class PruebaControlador {
         }
 
         @Override
-        public void mostrarNivelCompletado(GameSnapshot resumen) {
+        public void mostrarNivelCompletado(GameSnapshot resumen, ResultadoPuntaje puntaje) {
             eventos.add("completado:" + resumen.level());
         }
 

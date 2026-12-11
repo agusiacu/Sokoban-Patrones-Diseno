@@ -158,11 +158,16 @@ public class Game {
     }
 
     private boolean canUndo() {
-        boolean levelInProgress = status == GameStatus.PLAYING || status == GameStatus.UNSOLVABLE;
+        boolean levelInProgress = status == GameStatus.PLAYING || status == GameStatus.UNSOLVABLE
+                || status == GameStatus.PLAYER_FELL;
         return levelInProgress && history.canUndo();
     }
 
+    /** La caida del jugador prevalece sobre la victoria y sobre la falta de cajas. */
     private GameStatus nextStatus() {
+        if (board.jugadorCayo()) {
+            return GameStatus.PLAYER_FELL;
+        }
         if (board.estaResuelto()) {
             return GameStatus.LEVEL_COMPLETED;
         }

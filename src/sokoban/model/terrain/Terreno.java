@@ -23,6 +23,11 @@ public abstract class Terreno {
         return false;
     }
 
+    /** false si una entidad movil (jugador o caja) que entra en esta celda cae y sale del juego. */
+    public boolean sostieneEntidades() {
+        return true;
+    }
+
     public boolean esCerrojoDe(char letra) {
         return false;
     }

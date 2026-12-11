@@ -129,7 +129,8 @@ public class Tablero {
             }
             caja = candidata.get();
         }
-        if (caja == null) {
+        // El estado de la caja decide si admite ser jalada (p. ej. una fragil agrietada no).
+        if (caja == null || !caja.puedeSerJalada()) {
             return false;
         }
         Posicion destinoJugador = posicionJugador.next(direccion);
@@ -140,9 +141,7 @@ public class Tablero {
         }
         jugador.moverA(destinoJugador);
         caja.jalarA(destinoCaja, this);
-        if (caja.estaRota()) {
-            cajas.remove(caja);
-        }
+        retirarSiSaleDelJuego(caja);
         return true;
     }
 
@@ -186,6 +185,11 @@ public class Tablero {
 
     boolean tieneCajasSuficientes() {
         return cajas.stream().filter(Caja::requiereDestino).count() >= contarDestinos();
+    }
+
+    /** El jugador cae si esta sobre un terreno que no sostiene entidades. */
+    boolean jugadorCayo() {
+        return !getTerreno(jugador.getPosicion()).sostieneEntidades();
     }
 
     BoardMemento crearMemento(int movimientos, int empujes, List<EstadoPowerUp> poderes) {
@@ -236,7 +240,12 @@ public class Tablero {
 
     private void empujar(Caja caja, Direction direccion) {
         caja.empujar(direccion, this);
-        if (caja.estaRota()) {
+        retirarSiSaleDelJuego(caja);
+    }
+
+    /** Una caja sale del modelo si se rompio o si el terreno donde quedo no la sostiene. */
+    private void retirarSiSaleDelJuego(Caja caja) {
+        if (caja.estaRota() || !getTerreno(caja.getPosicion()).sostieneEntidades()) {
             cajas.remove(caja);
         }
     }

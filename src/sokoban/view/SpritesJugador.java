@@ -27,28 +27,40 @@ import sokoban.model.Direction;
 final class SpritesJugador {
     enum Variante { NORMAL, MARTILLO, SUPERFUERZA, AMBOS }
 
+    /**
+     * Pose puramente visual. EMPUJANDO y APOYADO usan la hoja opcional
+     * obrero_[variante]_empuje.png (columna 0 = apoyado, 1 a 3 = fases del empuje).
+     */
+    enum Pose { CAMINATA, EMPUJANDO, APOYADO }
+
     private static final int FILAS = 4;
     private static final int COLUMNAS = 4;
     private static final String CARPETA = "sokoban/view/assets/";
 
     private record Hoja(BufferedImage imagen, int anchoFotograma, int altoFotograma) { }
     private final EnumMap<Variante, Hoja> hojas = new EnumMap<>(Variante.class);
+    private final EnumMap<Variante, Hoja> hojasEmpuje = new EnumMap<>(Variante.class);
 
     SpritesJugador() {
-        cargar(Variante.NORMAL, "obrero_normal.png");
-        cargar(Variante.MARTILLO, "obrero_martillo.png");
-        cargar(Variante.SUPERFUERZA, "obrero_superfuerza.png");
-        cargar(Variante.AMBOS, "obrero_ambos.png");
+        cargar(hojas, Variante.NORMAL, "obrero_normal.png");
+        cargar(hojas, Variante.MARTILLO, "obrero_martillo.png");
+        cargar(hojas, Variante.SUPERFUERZA, "obrero_superfuerza.png");
+        cargar(hojas, Variante.AMBOS, "obrero_ambos.png");
         // Compatibilidad si alguien instala solo el Java sin los nuevos PNG.
         if (!hojas.containsKey(Variante.NORMAL)) {
-            cargar(Variante.NORMAL, "personaje_hp01.png");
+            cargar(hojas, Variante.NORMAL, "personaje_hp01.png");
         }
+        // Hojas de empuje opcionales: si faltan se usa la caminata de la misma variante.
+        cargar(hojasEmpuje, Variante.NORMAL, "obrero_normal_empuje.png");
+        cargar(hojasEmpuje, Variante.MARTILLO, "obrero_martillo_empuje.png");
+        cargar(hojasEmpuje, Variante.SUPERFUERZA, "obrero_superfuerza_empuje.png");
+        cargar(hojasEmpuje, Variante.AMBOS, "obrero_ambos_empuje.png");
     }
 
-    private void cargar(Variante variante, String nombreArchivo) {
+    private static void cargar(EnumMap<Variante, Hoja> destino, Variante variante, String nombreArchivo) {
         BufferedImage imagen = cargarImagen(nombreArchivo);
         if (imagen != null && imagen.getWidth() % COLUMNAS == 0 && imagen.getHeight() % FILAS == 0) {
-            hojas.put(variante, new Hoja(imagen,
+            destino.put(variante, new Hoja(imagen,
                     imagen.getWidth() / COLUMNAS, imagen.getHeight() / FILAS));
         }
     }
@@ -112,16 +124,36 @@ final class SpritesJugador {
     /** Dibuja la variante segun los poderes activos, sin modificar su posicion real. */
     boolean dibujar(Graphics2D g, Direction direccion, int fotograma,
                     int x, int y, int lado, Variante variante) {
+        return dibujar(g, direccion, fotograma, x, y, lado, variante, Pose.CAMINATA);
+    }
+
+    /**
+     * Dibuja la pose pedida. Si no existe la hoja de empuje de ESA variante, se usa su
+     * caminata (nunca la hoja de empuje de otra variante, para no perder accesorios).
+     */
+    boolean dibujar(Graphics2D g, Direction direccion, int fotograma,
+                    int x, int y, int lado, Variante variante, Pose pose) {
+        Hoja empuje = hojasEmpuje.get(variante);
+        if (pose != Pose.CAMINATA && empuje != null) {
+            // Columna 0: apoyado. Columnas 1 a 3: fases del empuje.
+            int columna = pose == Pose.APOYADO ? 0 : 1 + Math.floorMod(fotograma, COLUMNAS - 1);
+            dibujarFotograma(g, empuje, direccion, columna, x, y, lado);
+            return true;
+        }
         Hoja hoja = hojas.getOrDefault(variante, hojas.get(Variante.NORMAL));
         if (hoja == null) return false;
+        dibujarFotograma(g, hoja, direccion, Math.floorMod(fotograma, COLUMNAS), x, y, lado);
+        return true;
+    }
 
+    private static void dibujarFotograma(Graphics2D g, Hoja hoja, Direction direccion, int columna,
+                                         int x, int y, int lado) {
         int fila = switch (direccion) {
             case DOWN -> 0;
             case LEFT -> 1;
             case RIGHT -> 2;
             case UP -> 3;
         };
-        int columna = Math.floorMod(fotograma, COLUMNAS);
         int origenX = columna * hoja.anchoFotograma();
         int origenY = fila * hoja.altoFotograma();
 
@@ -140,6 +172,5 @@ final class SpritesJugador {
             g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
                     filtroAnterior != null ? filtroAnterior : RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         }
-        return true;
     }
 }

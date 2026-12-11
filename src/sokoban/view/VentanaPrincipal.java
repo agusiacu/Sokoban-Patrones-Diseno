@@ -49,6 +49,7 @@ public class VentanaPrincipal extends JFrame implements VistaJuego, GameListener
     private boolean jugando;
     private int ultimoNivelConSnapshot = -1;
     private int ultimosMovimientos = -1;
+    private int ultimosEmpujes = -1;
 
     public VentanaPrincipal(Controlador controlador) {
         super(WINDOW_TITLE);
@@ -86,9 +87,13 @@ public class VentanaPrincipal extends JFrame implements VistaJuego, GameListener
     public void onGameChanged(GameSnapshot snapshot) {
         boolean huboMovimiento = snapshot.level() == ultimoNivelConSnapshot
                 && snapshot.moves() == ultimosMovimientos + 1;
-        vista.setTablero(snapshot.board(), snapshot.powerUpsEnMapa(), snapshot.powerUpsActivos(), huboMovimiento);
+        // Game solo suma pushes con un empuje real: jalar, martillo y undo no cuentan.
+        boolean huboEmpuje = huboMovimiento && snapshot.pushes() == ultimosEmpujes + 1;
+        vista.setTablero(snapshot.board(), snapshot.powerUpsEnMapa(), snapshot.powerUpsActivos(),
+                huboMovimiento, huboEmpuje);
         ultimoNivelConSnapshot = snapshot.level();
         ultimosMovimientos = snapshot.moves();
+        ultimosEmpujes = snapshot.pushes();
         hud.update(snapshot);
         botonDeshacer.setEnabled(snapshot.canUndo());
         if (snapshot.status() == GameStatus.UNSOLVABLE) {

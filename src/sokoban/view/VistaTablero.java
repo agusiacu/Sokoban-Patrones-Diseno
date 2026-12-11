@@ -50,6 +50,10 @@ public class VistaTablero extends JPanel {
     private final SpritesJugador spritesJugador = new SpritesJugador();
     private Direction direccionJugador = Direction.DOWN;
     private MovimientoJugador movimientoJugador;
+    /** El ultimo snapshot vino de un empuje real (pose EMPUJANDO durante la animacion). */
+    private boolean empujando;
+    /** Tras un empuje, el obrero queda apoyado mientras no cambie de direccion. */
+    private boolean apoyado;
     private final Timer animacionCaminata = new Timer(FOTOGRAMA_MS, e -> {
         if (!caminataEnCurso()) {
             movimientoJugador = null;
@@ -66,6 +70,10 @@ public class VistaTablero extends JPanel {
     /** Cambia la orientacion incluso cuando la tecla apunta a una pared. */
     public void orientarJugador(Direction direccion) {
         if (direccion != null) {
+            // Girar cancela el apoyo; reintentar contra la misma caja lo conserva.
+            if (direccion != direccionJugador) {
+                apoyado = false;
+            }
             direccionJugador = direccion;
             repaint();
         }
@@ -124,8 +132,16 @@ public class VistaTablero extends JPanel {
     /** La apariencia del obrero se decide solo a partir de los poderes del snapshot. */
     public void setTablero(BoardSnapshot tablero, List<PowerUpData> powerUps,
                            List<EstadoPowerUp> poderesActivos, boolean animarMovimiento) {
+        setTablero(tablero, powerUps, poderesActivos, animarMovimiento, false);
+    }
+
+    /** fueEmpuje=true solo si Game sumo exactamente un empuje (no jalar, martillo ni undo). */
+    public void setTablero(BoardSnapshot tablero, List<PowerUpData> powerUps,
+                           List<EstadoPowerUp> poderesActivos, boolean animarMovimiento, boolean fueEmpuje) {
         this.powerUps = List.copyOf(powerUps);
         this.varianteJugador = SpritesJugador.variantePara(poderesActivos);
+        this.empujando = animarMovimiento && fueEmpuje;
+        this.apoyado = this.empujando;
         actualizarTablero(tablero, animarMovimiento);
     }
 
@@ -495,7 +511,10 @@ public class VistaTablero extends JPanel {
             int jy = y0 + (int) Math.round(lado * (cajaDeslizandose.jugadorAntes().row()
                     + (cajaDeslizandose.jugadorDespues().row()
                     - cajaDeslizandose.jugadorAntes().row()) * avanceJugador));
-            dibujarJugador(g2, jx, jy, lado, fotogramaAlCaminar(avanceJugador));
+            // Pose de empuje solo en el primer tramo; luego el obrero queda quieto.
+            SpritesJugador.Pose pose = empujando && avanceJugador < 1.0 ? SpritesJugador.Pose.EMPUJANDO
+                    : poseEnReposo(pj);
+            dibujarJugador(g2, jx, jy, lado, fotogramaAlCaminar(avanceJugador), pose);
         } else if (caminataEnCurso()) {
             double avance = progresoCaminata(movimientoJugador);
             CellPosition desde = movimientoJugador.origen();
@@ -504,11 +523,23 @@ public class VistaTablero extends JPanel {
                     + (hasta.column() - desde.column()) * avance));
             int jy = y0 + (int) Math.round(lado * (desde.row()
                     + (hasta.row() - desde.row()) * avance));
-            dibujarJugador(g2, jx, jy, lado, fotogramaAlCaminar(avance));
+            SpritesJugador.Pose pose = empujando ? SpritesJugador.Pose.EMPUJANDO : SpritesJugador.Pose.CAMINATA;
+            dibujarJugador(g2, jx, jy, lado, fotogramaAlCaminar(avance), pose);
         } else if (tablero.tileAt(pj.row(), pj.column()).type() != TileType.VOID) {
             // Terminada la caminata, un jugador sobre el vacio ya cayo y no se dibuja.
-            dibujarJugador(g2, x0 + pj.column() * lado, y0 + pj.row() * lado, lado, 0);
+            dibujarJugador(g2, x0 + pj.column() * lado, y0 + pj.row() * lado, lado, 0, poseEnReposo(pj));
         }
+    }
+
+    /** APOYADO si viene de empujar, sigue mirando en esa direccion y hay una caja contigua delante. */
+    private SpritesJugador.Pose poseEnReposo(CellPosition jugador) {
+        if (!apoyado) {
+            return SpritesJugador.Pose.CAMINATA;
+        }
+        int df = direccionJugador == Direction.UP ? -1 : direccionJugador == Direction.DOWN ? 1 : 0;
+        int dc = direccionJugador == Direction.LEFT ? -1 : direccionJugador == Direction.RIGHT ? 1 : 0;
+        CellPosition delante = new CellPosition(jugador.row() + df, jugador.column() + dc);
+        return contieneCajaEn(tablero, delante) ? SpritesJugador.Pose.APOYADO : SpritesJugador.Pose.CAMINATA;
     }
 
     private static double progresoDeslizamiento(DeslizamientoCaja movimiento) {
@@ -894,8 +925,8 @@ public class VistaTablero extends JPanel {
         }
     }
 
-    private void dibujarJugador(Graphics2D g2, int x, int y, int t, int fotograma) {
-        if (spritesJugador.dibujar(g2, direccionJugador, fotograma, x, y, t, varianteJugador)) {
+    private void dibujarJugador(Graphics2D g2, int x, int y, int t, int fotograma, SpritesJugador.Pose pose) {
+        if (spritesJugador.dibujar(g2, direccionJugador, fotograma, x, y, t, varianteJugador, pose)) {
             return;
         }
         // Respaldo sin recurso PNG para mantener la compatibilidad con despliegues antiguos.
